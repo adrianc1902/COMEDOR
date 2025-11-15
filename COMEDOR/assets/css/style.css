@@ -1,0 +1,55 @@
+:root{
+  --bg:#f7f7f7; --fg:#222;
+  --primary:#3a3a3a; --primary-600:#4a4a4a; --primary-700:#2f2f2f;
+  --muted:#8a8a8a; --border:#dddddd;
+  --btn:#4a4a4a; --btn-hover:#2f2f2f; --btn-text:#fff;
+}
+
+/* TIPOGRAFÍA Y FONDOS BÁSICOS */
+body{ background:var(--bg); color:var(--fg); font-family:'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+a, .nav-link{ color:var(--fg); }
+a:hover, .nav-link:hover{ color:#000; }
+
+/* SIDEBAR Y NAV */
+.main-sidebar{ background:var(--primary) !important; }
+.brand-link, .brand-text{ color:#fff !important; }
+.nav-sidebar .nav-link.active{
+  background:#5a5a5a !important; color:#fff !important;
+  border-left:3px solid #9a9a9a;
+}
+
+/* BOTONES EN ESCALA DE GRISES */
+.btn-primary{ background:var(--btn) !important; border-color:var(--btn) !important; color:var(--btn-text) !important; }
+.btn-primary:hover{ background:var(--btn-hover) !important; border-color:var(--btn-hover) !important; }
+.btn-outline-primary{ color:var(--btn) !important; border-color:var(--btn) !important; }
+.btn-outline-primary:hover{ background:var(--btn) !important; color:#fff !important; }
+.btn-outline-secondary{ color:#666 !important; border-color:#666 !important; }
+.btn-outline-secondary:hover{ background:#666 !important; color:#fff !important; }
+.small-box.bg-primary{ background:#4a4a4a !important; }
+.small-box.bg-success{ background:#5d5d5d !important; }
+.small-box.bg-info{ background:#7a7a7a !important; }
+.small-box.bg-danger{ background:#9a9a9a !important; }
+.small-box.bg-warning{ background:#b5b5b5 !important; }
+
+/* TABLAS Y TARJETAS */
+.card{ border:1px solid var(--border); }
+.table thead th{ background:#f1f1f1; }
+
+html, body, .wrapper, .content-wrapper{ overflow-x:hidden; }
+
+canvas{ max-width:100% !important; display:block; }
+
+#chartEntradasMes, #chartTopInsumos{
+  width:100% !important;
+  height:320px !important;
+}
+
+.card .card-body{ position:relative; }
+
+.sidebar-mini.sidebar-collapse .content-wrapper{ margin-left:4.6rem; }
+@media (max-width: 991.98px){
+  .sidebar-mini.sidebar-collapse .content-wrapper{ margin-left:0; }
+}
+
+.content-wrapper{ padding-bottom: 16px; }
+

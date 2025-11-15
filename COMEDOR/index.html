@@ -1,0 +1,1296 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comedor popular Madre Teresa de Calcuta Ibérico - Dashboard</title>
+
+  <!-- Guardia temprano de sesión -->
+  <script src="assets/js/auth.js"></script>
+  <script>
+    if(!window.Auth || !Auth.isLoggedIn()){
+      try { window.location.replace('login.html'); } catch(e){}
+    }
+  </script>
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- Navbar -->
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light" style="background:#e9f5f5">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button" aria-label="Abrir menú"><i class="fas fa-bars"></i></a>
+      </li>
+      <li class="nav-item d-none d-sm-inline-block">
+        <a href="#" class="nav-link">Home</a>
+      </li>
+      <!-- Logout a la izquierda, junto al resto -->
+      <li class="nav-item d-none d-sm-inline-block">
+        <a href="#" id="logoutBtn" class="nav-link text-danger"><i class="fas fa-sign-out-alt mr-1"></i>Logout</a>
+      </li>
+    </ul>
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item">
+        <span class="nav-link muted">Comedor popular Madre Teresa de Calcuta Ibérico</span>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="main-sidebar sidebar-dark-primary elevation-4" style="background:var(--primary);">
+    <a href="index.html" class="brand-link text-decoration-none">
+      <img src="assets/img/logo.png" alt="Logo" class="brand-image img-circle elevation-3" style="opacity:.8">
+      <span class="brand-text font-weight-light">Comedor popular</span>
+    </a>
+    <div class="sidebar">
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+          <li class="nav-item"><a class="nav-link active" data-section="dashboard" href="#"><i class="nav-icon fas fa-chart-line"></i><p>Dashboard</p></a></li>
+          <li class="nav-item"><a class="nav-link" data-section="insumos" href="#"><i class="nav-icon fas fa-boxes-stacked"></i><p>Insumos</p></a></li>
+          <li class="nav-item"><a class="nav-link" data-section="entradas" href="#"><i class="nav-icon fas fa-truck"></i><p>Entradas</p></a></li>
+          <li class="nav-item"><a class="nav-link" data-section="salidas" href="#"><i class="nav-icon fas fa-arrow-up-right-from-square"></i><p>Salidas</p></a></li>
+          <li class="nav-item"><a class="nav-link" data-section="stock-minimo" href="#"><i class="nav-icon fas fa-exclamation-triangle"></i><p>Stock mínimo</p></a></li>
+          <li class="nav-item"><a class="nav-link" data-section="proveedores" href="#"><i class="nav-icon fas fa-truck-field"></i><p>Proveedores</p></a></li>
+          <li class="nav-item"><a class="nav-link" data-section="usuarios" href="#"><i class="nav-icon fas fa-users"></i><p>Usuarios</p></a></li>
+          <li class="nav-item"><a class="nav-link" data-section="reportes" href="#"><i class="nav-icon fas fa-file-alt"></i><p>Reportes</p></a></li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- Content -->
+  <div class="content-wrapper">
+    <section class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6"><h1 id="pageTitle">Dashboard</h1></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div data-section="dashboard" class="section">
+      <div class="row g-3">
+        <div class="col-sm-6 col-md-3">
+          <div class="small-box bg-primary text-white p-3 rounded-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div class="h6 mb-0">Insumos (activos)</div>
+                <div class="fs-4 fw-bold" id="dbInsumosCount">0</div>
+              </div>
+              <i class="fas fa-boxes fs-3 opacity-75"></i>
+            </div>
+            <small class="opacity-75">Total de ítems en catálogo</small>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+          <div class="small-box bg-success text-white p-3 rounded-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div class="h6 mb-0">Stock valuado</div>
+                <div class="fs-4 fw-bold" id="dbStockValuado">S/. 0.00</div>
+              </div>
+              <i class="fas fa-coins fs-3 opacity-75"></i>
+            </div>
+            <small class="opacity-75">Basado en costo promedio de entradas</small>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+          <div class="small-box bg-info text-white p-3 rounded-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div class="h6 mb-0">Entradas (rango)</div>
+                <div class="fs-4 fw-bold" id="dbEntradasSoles">S/. 0.00</div>
+              </div>
+              <i class="fas fa-truck-loading fs-3 opacity-75"></i>
+            </div>
+            <small class="opacity-75">Suma S/. en rango seleccionado</small>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+          <div class="small-box bg-danger text-white p-3 rounded-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div class="h6 mb-0">Salidas (rango)</div>
+                <div class="fs-4 fw-bold" id="dbSalidasCant">0.00</div>
+              </div>
+              <i class="fas fa-dolly fs-3 opacity-75"></i>
+            </div>
+            <small class="opacity-75">Cantidad total en rango seleccionado</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+              <label class="form-label mb-0">Desde</label>
+              <input type="date" id="dbDesde" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label mb-0">Hasta</label>
+              <input type="date" id="dbHasta" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-3">
+              <button id="dbAplicar" class="btn btn-primary btn-sm mt-3">
+                <i class="fas fa-sync me-2"></i>Actualizar
+              </button>
+            </div>
+            <div class="col-md-3 text-md-end mt-3">
+              <small class="text-muted">Los gráficos usan datos reales del sistema</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span>Entradas por mes (últimos 6)</span>
+              <small class="text-muted" id="dbBarNote">Suma S/.</small>
+            </div>
+            <div class="card-body">
+              <canvas id="chartEntradasMes"></canvas>
+              <div class="text-muted small mt-2" id="barEmptyState" style="display:none">Sin datos suficientes para graficar.</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span>Top 5 insumos por salidas</span>
+              <small class="text-muted">Cantidad en rango</small>
+            </div>
+            <div class="card-body">
+              <canvas id="chartTopInsumos"></canvas>
+              <div class="text-muted small mt-2" id="pieEmptyState" style="display:none">No hay salidas en el rango.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== INSUMOS ===== -->
+    <div data-section="insumos" class="section d-none">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-0">Gestión de Insumos</h5>
+            <small class="text-muted">Administra ingredientes, stock y fechas de ingreso</small>
+          </div>
+          <div class="d-flex gap-2 align-items-center">
+            <div class="input-group input-group-sm">
+              <input id="searchInput" type="text" class="form-control" placeholder="Buscar por nombre...">
+            </div>
+            <select id="filterCategoria" class="form-select form-select-sm" style="width:160px">
+              <option value="">Todas las categorías</option>
+              <option value="Café">Café</option>
+              <option value="Lácteos">Lácteos</option>
+              <option value="Jarabes">Jarabes</option>
+              <option value="Endulzantes">Endulzantes</option>
+              <option value="Desechables">Desechables</option>
+              <option value="Otros">Otros</option>
+            </select>
+            <button class="btn btn-primary btn-sm px-4 d-flex align-items-center"
+              style="border-radius:6px;height:38px;line-height:normal;"
+              data-bs-toggle="modal" data-bs-target="#addInsumoModal">
+              <i class="fas fa-plus me-2"></i>Agregar
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="table-responsive">
+            <table id="insumosTable" class="table table-hover table-sm text-nowrap">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nombre</th>
+                  <th>Categoría</th>
+                  <th>Stock</th>
+                  <th>Unidad</th>
+                  <th>Stock Mín.</th>
+                  <th>Proveedor</th>
+                  <th>Fecha Ingreso</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <div class="text-muted" id="insumosCount"></div>
+            <nav><ul class="pagination pagination-sm mb-0" id="pagination"></ul></nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modales Insumos -->
+    <div class="modal fade" id="addInsumoModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content bg-white text-dark">
+          <div class="modal-header">
+            <h5 class="modal-title">Agregar Insumo</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form id="formAddInsumo">
+            <div class="modal-body">
+              <div class="row g-2">
+                <div class="col-md-6">
+                  <label class="form-label">Nombre</label>
+                  <input name="nombre" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Categoría</label>
+                  <select name="categoria" class="form-select" required>
+                    <option value="">Seleccione...</option>
+                    <option>Café</option><option>Lácteos</option><option>Jarabes</option>
+                    <option>Endulzantes</option><option>Desechables</option><option>Otros</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Cantidad actual</label>
+                  <input name="stock" type="number" min="0" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Unidad</label>
+                  <input name="unidad" class="form-control" placeholder="Ej: Kg, L, ml" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Stock mínimo</label>
+                  <input name="stock_min" type="number" min="0" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Proveedor</label>
+                  <input name="proveedor" class="form-control">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Fecha de ingreso</label>
+                  <input name="fecha_ingreso" type="date" class="form-control" required>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Descripción</label>
+                  <textarea name="descripcion" class="form-control" rows="2"></textarea>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="editInsumoModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content bg-white text-dark">
+          <div class="modal-header">
+            <h5 class="modal-title">Editar Insumo</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form id="formEditInsumo">
+            <input type="hidden" name="id">
+            <div class="modal-body">
+              <div class="row g-2">
+                <div class="col-md-6">
+                  <label class="form-label">Nombre</label>
+                  <input name="nombre" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Categoría</label>
+                  <select name="categoria" class="form-select" required>
+                    <option value="">Seleccione...</option>
+                    <option>Café</option><option>Lácteos</option><option>Jarabes</option>
+                    <option>Endulzantes</option><option>Desechables</option><option>Otros</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Cantidad actual</label>
+                  <input name="stock" type="number" min="0" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Unidad</label>
+                  <input name="unidad" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Stock mínimo</label>
+                  <input name="stock_min" type="number" min="0" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Proveedor</label>
+                  <input name="proveedor" class="form-control">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Fecha de ingreso</label>
+                  <input name="fecha_ingreso" type="date" class="form-control" required>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Descripción</label>
+                  <textarea name="descripcion" class="form-control" rows="2"></textarea>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary btn-sm">Actualizar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="updateStockModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content bg-white text-dark">
+          <div class="modal-header"><h5 class="modal-title">Actualizar Stock</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+          <form id="formUpdateStock">
+            <input type="hidden" name="id">
+            <div class="modal-body">
+              <div class="mb-2">
+                <label class="form-label">Cantidad (positivo para sumar, negativo para restar)</label>
+                <input name="ajuste" type="number" class="form-control" required>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Motivo</label>
+                <input name="motivo" class="form-control">
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary btn-sm">Aplicar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-sm">
+        <div class="modal-content bg-white text-dark">
+          <div class="modal-body">
+            <p class="mb-3">¿Eliminar este insumo? Esta acción no se puede deshacer.</p>
+            <div class="text-end">
+              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+              <button id="confirmDeleteBtn" class="btn btn-danger btn-sm">Eliminar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ENTRADAS ===== -->
+    <div data-section="entradas" class="section d-none">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-0">Entradas</h5>
+            <small class="text-muted">Registro de compras/abastecimientos</small>
+          </div>
+          <div class="d-flex gap-2 align-items-center">
+            <div class="input-group input-group-sm">
+              <input id="searchEntrada" type="text" class="form-control" placeholder="Buscar  proveedor o doc">
+            </div>
+            <button class="btn btn-primary btn-sm px-4 d-flex align-items-center"
+                    style="border-radius:6px;height:38px;line-height:normal;"
+                    data-bs-toggle="modal" data-bs-target="#addEntradaModal">
+              <i class="fas fa-truck me-2"></i>Agregar
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div id="entradaAlertZone"></div>
+
+          <div class="table-responsive">
+            <table id="entradasTable" class="table table-hover table-sm text-nowrap">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Fecha</th>
+                  <th>Proveedor</th>
+                  <th>Documento</th>
+                  <th>Total</th>
+                  <th>Comprobante</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <div class="text-muted" id="entradasCount"></div>
+            <nav><ul class="pagination pagination-sm mb-0" id="entradasPagination"></ul></nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="addEntradaModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content bg-white text-dark">
+          <div class="modal-header">
+            <h5 class="modal-title">Registrar Entrada</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+
+          <form id="formAddEntrada">
+            <div class="modal-body">
+              <div class="row g-2 mb-2">
+                <div class="col-md-4">
+                  <label class="form-label">Proveedor</label>
+                  <select id="entradaProveedor" name="proveedor" class="form-select" required></select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Fecha</label>
+                  <input id="entradaFecha" name="fecha" type="date" class="form-control" required>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label">Tipo Doc.</label>
+                  <select id="entradaTipoDoc" name="tipoDoc" class="form-select">
+                    <option>Factura</option>
+                    <option>Boleta</option>
+                    <option>Guía</option>
+                    <option>Otro</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">N° Documento</label>
+                  <input id="entradaNroDoc" name="nroDoc" class="form-control" placeholder="F001-000123">
+                </div>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label">Comprobante (PDF/JPG/PNG)</label>
+                  <input id="entradaComprobante" name="comprobante" type="file" class="form-control" accept="application/pdf,image/*">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Observación</label>
+                  <input id="entradaObs" name="obs" class="form-control" placeholder="Opcional">
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="mb-0">Detalle de insumos</h6>
+                <button type="button" id="btnAddItem" class="btn btn-outline-primary btn-sm">
+                  <i class="fas fa-plus me-1"></i>Agregar fila
+                </button>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-bordered table-sm align-middle" id="tablaItemsEntrada">
+                  <thead class="table-light">
+                    <tr>
+                      <th style="min-width:220px">Insumo</th>
+                      <th style="min-width:110px">Cantidad</th>
+                      <th style="min-width:100px">Unidad</th>
+                      <th style="min-width:120px">Costo Unit.</th>
+                      <th style="min-width:120px">Subtotal</th>
+                      <th style="width:60px">Quitar</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <div class="d-flex justify-content-end">
+                <div class="fw-semibold fs-6">Total: <span id="entradaTotal">S/. 0.00</span></div>
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary btn-sm">Guardar entrada</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="detalleEntradaModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content bg-white text-dark">
+          <div class="modal-header">
+            <h5 class="modal-title">Detalle de entrada</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-2 mb-2">
+              <div class="col-md-4"><div class="small text-muted">Fecha</div><div id="detFecha" class="fw-semibold"></div></div>
+              <div class="col-md-4"><div class="small text-muted">Proveedor</div><div id="detProveedor" class="fw-semibold"></div></div>
+              <div class="col-md-4"><div class="small text-muted">Documento</div><div id="detDocumento" class="fw-semibold"></div></div>
+            </div>
+            <div class="table-responsive mb-2">
+              <table class="table table-sm">
+                <thead><tr><th>Insumo</th><th class="text-end">Cant.</th><th>Unidad</th><th class="text-end">Costo</th><th class="text-end">Subtotal</th></tr></thead>
+                <tbody id="detTbody"></tbody>
+              </table>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div id="detComprobante"></div>
+              <div class="fs-6 fw-semibold">Total: <span id="detTotal"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PROVEEDORES ===== -->
+    <div data-section="proveedores" class="section d-none">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-0">Proveedores</h5>
+            <small class="text-muted">Catálogo de proveedores para compras</small>
+          </div>
+
+        <div class="d-flex gap-2 align-items-center">
+          <div class="input-group input-group-sm">
+            <input id="provSearch" type="text" class="form-control" placeholder="Buscar por nombre o RUC...">
+          </div>
+
+          <select id="provFilterEstado" class="form-select form-select-sm" style="width:140px">
+            <option value="">Todos</option>
+            <option value="Activo">Activos</option>
+            <option value="Inactivo">Inactivos</option>
+          </select>
+
+          <button class="btn btn-primary btn-sm px-4 d-flex align-items-center"
+                  style="border-radius:6px;height:38px;line-height:normal;"
+                  data-bs-toggle="modal" data-bs-target="#addProveedorModal">
+            <i class="fas fa-user-plus me-2"></i>Agregar
+          </button>
+
+          <button id="btnImportCSV" class="btn btn-outline-secondary btn-sm px-3 d-flex align-items-center"
+                  style="border-radius:6px;height:38px;line-height:normal;">
+            <i class="fas fa-file-upload me-2"></i>Importar CSV
+          </button>
+          <input id="provCSVInput" type="file" accept=".csv" class="d-none">
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div id="provAlertZone"></div>
+
+        <div class="table-responsive">
+          <table id="proveedoresTable" class="table table-hover table-sm text-nowrap">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nombre</th>
+                <th>RUC</th>
+                <th>Teléfono</th>
+                <th>Email</th>
+                <th>Dirección</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-2">
+          <div class="text-muted" id="provCount"></div>
+          <nav><ul class="pagination pagination-sm mb-0" id="provPagination"></ul></nav>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <div class="modal fade" id="addProveedorModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content bg-white text-dark">
+          <div class="modal-header">
+            <h5 class="modal-title">Agregar Proveedor</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form id="formAddProveedor">
+            <div class="modal-body">
+              <div class="row g-2">
+                <div class="col-md-6">
+                  <label class="form-label">Nombre</label>
+                  <input name="nombre" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">RUC</label>
+                  <input name="ruc" class="form-control" placeholder="###########">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Teléfono</label>
+                  <input name="telefono" class="form-control">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Email</label>
+                  <input name="email" type="email" class="form-control">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Estado</label>
+                  <select name="estado" class="form-select">
+                    <option>Activo</option>
+                    <option>Inactivo</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Dirección</label>
+                  <input name="direccion" class="form-control">
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Notas</label>
+                  <textarea name="notas" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Subir documentos (contrato, RUC escaneado)</label>
+                  <input name="docs" type="file" class="form-control" multiple accept="application/pdf,image/*">
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal" type="button">Cancelar</button>
+              <button class="btn btn-primary btn-sm" type="submit">Guardar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="editProveedorModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content bg-white text-dark">
+          <div class="modal-header">
+            <h5 class="modal-title">Editar Proveedor</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form id="formEditProveedor">
+            <input type="hidden" name="id">
+            <div class="modal-body">
+              <div class="row g-2">
+                <div class="col-md-6">
+                  <label class="form-label">Nombre</label>
+                  <input name="nombre" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">RUC</label>
+                  <input name="ruc" class="form-control">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Teléfono</label>
+                  <input name="telefono" class="form-control">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Email</label>
+                  <input name="email" type="email" class="form-control">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Estado</label>
+                  <select name="estado" class="form-select">
+                    <option>Activo</option>
+                    <option>Inactivo</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Dirección</label>
+                  <input name="direccion" class="form-control">
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Notas</label>
+                  <textarea name="notas" class="form-control" rows="2"></textarea>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal" type="button">Cancelar</button>
+              <button class="btn btn-primary btn-sm" type="submit">Actualizar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SALIDAS ===== -->
+    <div data-section="salidas" class="section d-none">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-0">Salidas</h5>
+            <small class="text-muted">Registro de consumo/mermas/ventas de insumos</small>
+          </div>
+          <div class="d-flex gap-2 align-items-center">
+            <div class="input-group input-group-sm">
+              <input id="searchSalida" type="text" class="form-control" placeholder="Buscar por motivo o documento...">
+            </div>
+            <button class="btn btn-primary btn-sm px-4 d-flex align-items-center"
+                    style="border-radius:6px;height:38px;line-height:normal;"
+                    data-bs-toggle="modal" data-bs-target="#addSalidaModal">
+              <i class="fas fa-dolly me-2"></i>Agregar
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div id="salidaAlertZone"></div>
+
+          <div class="table-responsive">
+            <table id="salidasTable" class="table table-hover table-sm text-nowrap">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Fecha</th>
+                  <th>Motivo</th>
+                  <th>Documento</th>
+                  <th>Ítems</th>
+                  <th>Comprobante</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <div class="text-muted" id="salidasCount"></div>
+            <nav><ul class="pagination pagination-sm mb-0" id="salidasPagination"></ul></nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="addSalidaModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content bg-white text-dark">
+          <div class="modal-header">
+            <h5 class="modal-title">Registrar Salida</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+
+          <form id="formAddSalida">
+            <div class="modal-body">
+              <div class="row g-2 mb-2">
+                <div class="col-md-3">
+                  <label class="form-label">Fecha</label>
+                  <input id="salidaFecha" name="fecha" type="date" class="form-control" required>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Motivo</label>
+                  <select id="salidaMotivo" name="motivo" class="form-select" required>
+                    <option value="">Seleccione...</option>
+                    <option>Venta</option>
+                    <option>Merma</option>
+                    <option>Producción</option>
+                    <option>Donación</option>
+                    <option>Ajuste</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Tipo Doc.</label>
+                  <select id="salidaTipoDoc" name="tipoDoc" class="form-select">
+                    <option>Factura</option>
+                    <option>Boleta</option>
+                    <option>Guía</option>
+                    <option>Otro</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">N° Documento</label>
+                  <input id="salidaNroDoc" name="nroDoc" class="form-control" placeholder="B001-000321">
+                </div>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label">Comprobante / Evidencia (PDF/JPG/PNG)</label>
+                  <input id="salidaComprobante" name="comprobante" type="file" class="form-control" accept="application/pdf,image/*">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Responsable</label>
+                  <input id="salidaResp" name="responsable" class="form-control" placeholder="Opcional">
+                </div>
+                <div class="col-12 mt-2">
+                  <label class="form-label">Observación</label>
+                  <input id="salidaObs" name="obs" class="form-control" placeholder="Opcional">
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="mb-0">Detalle de insumos</h6>
+                <button type="button" id="btnAddSalidaItem" class="btn btn-outline-primary btn-sm">
+                  <i class="fas fa-plus me-1"></i>Agregar fila
+                </button>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-bordered table-sm align-middle" id="tablaItemsSalida">
+                  <thead class="table-light">
+                    <tr>
+                      <th style="min-width:220px">Insumo</th>
+                      <th style="min-width:110px">Cantidad</th>
+                      <th style="min-width:100px">Unidad</th>
+                      <th style="width:60px">Quitar</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <div class="d-flex justify-content-end">
+                <div class="fw-semibold fs-6">Ítems: <span id="salidaItemsTotal">0</span></div>
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary btn-sm">Guardar salida</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="detalleSalidaModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content bg-white text-dark">
+          <div class="modal-header">
+            <h5 class="modal-title">Detalle de salida</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-2 mb-2">
+              <div class="col-md-3"><div class="small text-muted">Fecha</div><div id="salDetFecha" class="fw-semibold"></div></div>
+              <div class="col-md-3"><div class="small text-muted">Motivo</div><div id="salDetMotivo" class="fw-semibold"></div></div>
+              <div class="col-md-3"><div class="small text-muted">Documento</div><div id="salDetDoc" class="fw-semibold"></div></div>
+              <div class="col-md-3"><div class="small text-muted">Responsable</div><div id="salDetResp" class="fw-semibold"></div></div>
+            </div>
+            <div class="table-responsive mb-2">
+              <table class="table table-sm">
+                <thead><tr><th>Insumo</th><th class="text-end">Cant.</th><th>Unidad</th></tr></thead>
+                <tbody id="salDetTbody"></tbody>
+              </table>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div id="salDetComprobante"></div>
+              <div class="fs-6 fw-semibold">Ítems: <span id="salDetItemsTotal"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STOCK MÍNIMO ===== -->
+    <div data-section="stock-minimo" class="section d-none">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-0">Stock mínimo</h5>
+            <small class="text-muted">Insumos por debajo o cerca del umbral</small>
+          </div>
+          <div class="d-flex gap-2 align-items-center">
+            <div class="input-group input-group-sm">
+              <input id="smSearch" type="text" class="form-control" placeholder="Buscar por nombre o categoría...">
+            </div>
+            <select id="smFiltroEstado" class="form-select form-select-sm" style="width:160px">
+              <option value="">Todos</option>
+              <option value="Critico">Crítico (≤ min)</option>
+              <option value="Bajo">Bajo (≤ 1.5× min)</option>
+              <option value="OK">OK (> 1.5× min)</option>
+            </select>
+            <button id="btnExportCSV" class="btn btn-outline-secondary btn-sm px-3 d-flex align-items-center"
+                    style="border-radius:6px;height:38px;line-height:normal;">
+              <i class="fas fa-file-csv me-2"></i>Exportar CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div id="smAlertZone"></div>
+
+          <div class="table-responsive">
+            <table id="stockMinimoTable" class="table table-hover table-sm text-nowrap">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Insumo</th>
+                  <th>Categoría</th>
+                  <th class="text-end">Stock</th>
+                  <th>Unidad</th>
+                  <th class="text-end">Stock mín.</th>
+                  <th>Proveedor</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <div class="text-muted" id="smCount"></div>
+            <nav><ul class="pagination pagination-sm mb-0" id="smPagination"></ul></nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="reposicionModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content bg-white text-dark">
+          <div class="modal-header">
+            <h5 class="modal-title">Sugerir reposición</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form id="formReposicion">
+            <input type="hidden" name="id">
+            <div class="modal-body">
+              <div class="mb-2">
+                <label class="form-label">Insumo</label>
+                <input name="nombre" class="form-control" readonly>
+              </div>
+              <div class="row g-2">
+                <div class="col-md-4">
+                  <label class="form-label">Stock actual</label>
+                  <input name="stock" class="form-control" readonly>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Stock mín.</label>
+                  <input name="stock_min" class="form-control" readonly>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Sugerido</label>
+                  <input name="sugerido" type="number" class="form-control" min="0" step="0.01">
+                </div>
+              </div>
+              <div class="mt-2">
+                <small class="text-muted">Por defecto sugiere llevar a 2× el stock mínimo.</small>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+              <button type="submit" class="btn btn-primary btn-sm">Guardar nota</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== USUARIOS ===== -->
+    <div data-section="usuarios" class="section d-none">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-0">Usuarios</h5>
+            <small class="text-muted">Gestión de cuentas y roles</small>
+          </div>
+          <div class="d-flex gap-2 align-items-center">
+            <div class="input-group input-group-sm" style="width:240px">
+              <span class="input-group-text"><i class="fas fa-search"></i></span>
+              <input id="usrSearch" type="text" class="form-control" placeholder="Buscar por nombre, email o rol">
+            </div>
+            <select id="usrFilterRol" class="form-select form-select-sm" style="width:150px">
+              <option value="">Todos los roles</option>
+              <option>Administrador</option>
+              <option>Almacén</option>
+              <option>Caja</option>
+              <option>Consulta</option>
+            </select>
+            <button class="btn btn-primary btn-sm px-4 d-flex align-items-center"
+                    style="border-radius:6px;height:38px;line-height:normal;"
+                    data-bs-toggle="modal" data-bs-target="#addUsuarioModal">
+              <i class="fas fa-user-plus me-2"></i>Agregar
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div id="usrAlertZone"></div>
+
+          <div class="table-responsive">
+            <table id="usuariosTable" class="table table-hover table-sm text-nowrap">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nombre</th>
+                  <th>Email</th>
+                  <th>Rol</th>
+                  <th>Estado</th>
+                  <th>Último acceso</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <div class="text-muted" id="usrCount"></div>
+            <nav><ul class="pagination pagination-sm mb-0" id="usrPagination"></ul></nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="addUsuarioModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content bg-white text-dark">
+          <div class="modal-header">
+            <h5 class="modal-title">Agregar Usuario</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form id="formAddUsuario" autocomplete="off">
+            <div class="modal-body">
+              <div class="mb-2">
+                <label class="form-label">Nombre</label>
+                <input name="nombre" class="form-control" required>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Email</label>
+                <input name="email" type="email" class="form-control" required>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Rol</label>
+                <select name="rol" class="form-select" required>
+                  <option>Administrador</option>
+                  <option>Almacén</option>
+                  <option>Caja</option>
+                  <option>Consulta</option>
+                </select>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Contraseña</label>
+                <div class="input-group">
+                  <input name="password" type="password" class="form-control" minlength="6" required>
+                  <button class="btn btn-outline-secondary" type="button" id="btnPwdGen"><i class="fas fa-magic"></i></button>
+                </div>
+                <small class="text-muted">Mínimo 6 caracteres.</small>
+              </div>
+              <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" role="switch" id="usrActivoSwitch" checked>
+                <label class="form-check-label" for="usrActivoSwitch">Activo</label>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal" type="button">Cancelar</button>
+              <button class="btn btn-primary btn-sm" type="submit">Guardar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="editUsuarioModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content bg-white text-dark">
+          <div class="modal-header">
+            <h5 class="modal-title">Editar Usuario</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form id="formEditUsuario" autocomplete="off">
+            <input type="hidden" name="id">
+            <div class="modal-body">
+              <div class="mb-2">
+                <label class="form-label">Nombre</label>
+                <input name="nombre" class="form-control" required>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Email</label>
+                <input name="email" type="email" class="form-control" required>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Rol</label>
+                <select name="rol" class="form-select" required>
+                  <option>Administrador</option>
+                  <option>Almacén</option>
+                  <option>Caja</option>
+                  <option>Consulta</option>
+                </select>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Nueva contraseña</label>
+                <div class="input-group">
+                  <input name="password" type="password" class="form-control" minlength="6" placeholder="Opcional">
+                  <button class="btn btn-outline-secondary" type="button" id="btnPwdGenEdit"><i class="fas fa-magic"></i></button>
+                </div>
+                <small class="text-muted">Déjalo vacío para no cambiarla.</small>
+              </div>
+              <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" role="switch" id="usrActivoSwitchEdit">
+                <label class="form-check-label" for="usrActivoSwitchEdit">Activo</label>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal" type="button">Cancelar</button>
+              <button class="btn btn-primary btn-sm" type="submit">Actualizar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REPORTES ===== -->
+    <div data-section="reportes" class="section d-none">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-0">Reportes</h5>
+            <small class="text-muted">Indicadores y exportes por rango de fechas</small>
+          </div>
+          <div class="d-flex gap-2 align-items-center">
+            <button id="btnReportCSV" class="btn btn-outline-secondary btn-sm d-flex align-items-center">
+              <i class="fas fa-file-csv me-2"></i>Exportar CSV
+            </button>
+            <button id="btnReportPDF" class="btn btn-outline-secondary btn-sm d-flex align-items-center">
+              <i class="fas fa-file-pdf me-2"></i>Exportar PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="row g-2 mb-3">
+            <div class="col-md-3">
+              <label class="form-label">Tipo de reporte</label>
+              <select id="repTipo" class="form-select form-select-sm">
+                <option value="entradas">Entradas</option>
+                <option value="salidas">Salidas</option>
+                <option value="movimientos">Movimientos (Entradas + Salidas)</option>
+                <option value="stockmin">Stock mínimo</option>
+                <option value="proveedores">Proveedores</option>
+                <option value="usuarios">Usuarios</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Desde</label>
+              <input type="date" id="repDesde" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Hasta</label>
+              <input type="date" id="repHasta" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Agrupar por</label>
+              <select id="repGroup" class="form-select form-select-sm">
+                <option value="dia">Día</option>
+                <option value="mes">Mes</option>
+                <option value="insumo">Insumo</option>
+                <option value="proveedor">Proveedor</option>
+              </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+              <button id="btnReportGen" class="btn btn-primary btn-sm w-100 d-flex align-items-center justify-content-center" style="height:32px">
+                <i class="fas fa-chart-bar me-2"></i>Generar
+              </button>
+            </div>
+          </div>
+
+          <div id="repKpis" class="row g-2 mb-3">
+            <div class="col-sm-6 col-md-3">
+              <div class="small-box bg-primary text-white p-3 rounded-2">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="h6 mb-0">Total movimientos</div>
+                    <div class="fs-5 fw-bold" id="kpiMovs">0</div>
+                  </div>
+                  <i class="fas fa-exchange-alt fs-3 opacity-75"></i>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+              <div class="small-box bg-success text-white p-3 rounded-2">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="h6 mb-0">Entradas S/.</div>
+                    <div class="fs-5 fw-bold" id="kpiEntradas">0.00</div>
+                  </div>
+                  <i class="fas fa-truck-loading fs-3 opacity-75"></i>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+              <div class="small-box bg-danger text-white p-3 rounded-2">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="h6 mb-0">Salidas (cant.)</div>
+                    <div class="fs-5 fw-bold" id="kpiSalidasCant">0.00</div>
+                  </div>
+                  <i class="fas fa-dolly fs-3 opacity-75"></i>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+              <div class="small-box bg-warning text-white p-3 rounded-2">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="h6 mb-0">Top insumo</div>
+                    <div class="fs-6 fw-bold" id="kpiTopInsumo">—</div>
+                  </div>
+                  <i class="fas fa-crown fs-3 opacity-75"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table id="repTable" class="table table-hover table-sm text-nowrap">
+              <thead><tr id="repTheadRow"></tr></thead>
+              <tbody id="repTbody"></tbody>
+            </table>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <div class="text-muted" id="repCount"></div>
+            <nav><ul class="pagination pagination-sm mb-0" id="repPagination"></ul></nav>
+          </div>
+        </div>
+      </div>
+
+      <div id="repPrintArea" class="d-none"></div>
+    </div>
+
+    <footer class="main-footer text-sm" style="background:#f3f8f8">
+      <div class="float-right d-none d-sm-inline">Comedor popular Madre Teresa de Calcuta Ibérico</div>
+      <strong>© 2025 Comedor popular Madre Teresa de Calcuta Ibérico</strong>
+    </footer>
+  </div>
+</div>
+
+<!-- Scripts base -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<!-- Auth + App -->
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/app.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function(){
+    if(!Auth.requireAuth('login.html')) return;
+    Auth.applyRoleUI();
+
+    // Logout
+    const logout = document.getElementById('logoutBtn');
+    logout?.addEventListener('click', function(e){
+      e.preventDefault();
+      Auth.logout('login.html');
+    });
+  });
+</script>
+</body>
+</html>
